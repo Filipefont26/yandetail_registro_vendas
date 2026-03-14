@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yan Detail — Gestão de Vendas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-dark: #8B6914;
+    --black: #0A0A0A;
+    --dark: #111111;
+    --dark2: #1A1A1A;
+    --dark3: #222222;
+    --border: rgba(201,168,76,0.2);
+    --border-bright: rgba(201,168,76,0.5);
+    --text: #F0E8D6;
+    --text-muted: rgba(240,232,214,0.5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(201,168,76,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(201,168,76,0.03) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-shield {
+    width: 52px;
+    height: 52px;
+    position: relative;
+  }
+
+  .logo-shield svg { width: 100%; height: 100%; }
+
+  .brand h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .brand p {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .current-date {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 40px 40px;
+  }
+
+  /* STATS CARDS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .stat-card:hover { border-color: var(--border-bright); }
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+
+  .stat-value.green { color: #6FCF97; }
+  .stat-value.count { color: var(--text); }
+
+  .stat-sub {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* CONTENT GRID */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* PANEL */
+  .panel {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--gold-light);
+  }
+
+  .panel-body { padding: 24px; }
+
+  /* FORM */
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 400;
+    padding: 10px 14px;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+  }
+
+  select option { background: var(--dark3); }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-dark));
+    border: none;
+    color: var(--black);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.99); }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filter-bar select, .filter-bar input {
+    width: auto;
+    font-size: 0.75rem;
+    padding: 7px 12px;
+  }
+
+  .filter-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .btn-clear {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    padding: 7px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-clear:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* TABLE */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(201,168,76,0.07);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: rgba(201,168,76,0.04); }
+
+  tbody td {
+    padding: 13px 16px;
+    color: var(--text);
+    font-weight: 300;
+  }
+
+  .td-service {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .td-price {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .td-profit {
+    color: #6FCF97;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .badge-pago { background: rgba(111,207,151,0.12); color: #6FCF97; border: 1px solid rgba(111,207,151,0.3); }
+  .badge-pendente { background: rgba(201,168,76,0.12); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+
+  .btn-del {
+    background: transparent;
+    border: 1px solid rgba(255,80,80,0.2);
+    color: rgba(255,80,80,0.5);
+    font-size: 0.65rem;
+    padding: 4px 10px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-del:hover { border-color: #ff5050; color: #ff5050; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+  }
+
+  .empty-state .icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+    opacity: 0.3;
+  }
+
+  /* PROFIT SECTION */
+  .profit-highlight {
+    background: linear-gradient(135deg, rgba(111,207,151,0.05), rgba(111,207,151,0.02));
+    border: 1px solid rgba(111,207,151,0.15);
+    border-radius: 2px;
+    padding: 16px 20px;
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .profit-highlight .label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(111,207,151,0.6);
+  }
+
+  .profit-highlight .value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #6FCF97;
+  }
+
+  /* MONTH SUMMARY */
+  .month-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .month-pill {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 8px 14px;
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  .month-pill:hover, .month-pill.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,0.06);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 2px; }
+
+  @media (max-width: 1100px) {
+    .content-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 20px 16px; }
+    header { padding: 16px 20px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-value { font-size: 1.5rem; }
+  }
+
+  .shine {
+    animation: shineIn 0.4s ease;
+  }
+  @keyframes shineIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-shield">
+    <svg viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Shield -->
+      <path d="M50 5 L90 20 L90 60 Q90 90 50 105 Q10 90 10 60 L10 20 Z"
+        fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
+      <!-- Car silhouette simplified -->
+      <g stroke="url(#goldGrad)" stroke-width="2" fill="none">
+        <path d="M20 58 Q22 48 35 44 L45 40 Q50 38 55 40 L70 44 Q78 48 80 58"/>
+        <path d="M18 58 L82 58 L82 65 L18 65 Z" rx="3"/>
+        <circle cx="32" cy="65" r="7" stroke-width="2"/>
+        <circle cx="68" cy="65" r="7" stroke-width="2"/>
+        <circle cx="32" cy="65" r="3"/>
+        <circle cx="68" cy="65" r="3"/>
+      </g>
+      <defs>
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E8C96A"/>
+          <stop offset="50%" stop-color="#C9A84C"/>
+          <stop offset="100%" stop-color="#8B6914"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+  <div class="brand">
+    <h1>YAN DETAIL</h1>
+    <p>Estética Automotiva · Gestão</p>
+  </div>
+  <div class="header-right">
+    <span class="current-date" id="currentDate"></span>
+  </div>
+</header>
+
+<main>
+  <!-- STATS -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+      <div class="stat-label">Total Vendido (Mês)</div>
+      <div class="stat-value" id="statTotalMes">R$ 0</div>
+      <div class="stat-sub" id="statMesNome">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Lucro do Mês</div>
+      <div class="stat-value green" id="statLucroMes">R$ 0</div>
+      <div class="stat-sub" id="statLucroSub">após custos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Geral</div>
+      <div class="stat-value" id="statTotalGeral">R$ 0</div>
+      <div class="stat-sub">todas as vendas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Serviços no Mês</div>
+      <div class="stat-value count" id="statCount">0</div>
+      <div class="stat-sub">atendimentos</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- FORM PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Registrar Venda</span>
+      </div>
+      <div class="panel-body">
+        <div class="form-group">
+          <label>Cliente</label>
+          <input type="text" id="fCliente" placeholder="Nome do cliente">
+        </div>
+        <div class="form-group">
+          <label>Serviço</label>
+          <select id="fServico">
+            <option value="">Selecionar serviço...</option>
+            <option>Lavagem Simples</option>
+            <option>Lavagem Completa</option>
+            <option>Polimento</option>
+            <option>Cristalização</option>
+            <option>Higienização Interna</option>
+            <option>Vitrificação</option>
+            <option>PPF (Película Protetora)</option>
+            <option>Detailing Completo</option>
+            <option>Impermeabilização de Bancos</option>
+            <option>Pretinho de Pneu</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="form-group" id="grpOutro" style="display:none">
+          <label>Descrever Serviço</label>
+          <input type="text" id="fOutro" placeholder="Descreva o serviço...">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Valor Cobrado (R$)</label>
+            <input type="number" id="fValor" placeholder="0,00" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Custo (R$)</label>
+            <input type="number" id="fCusto" placeholder="0,00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Data</label>
+            <input type="date" id="fData">
+          </div>
+          <div class="form-group">
+            <label>Pagamento</label>
+            <select id="fPag">
+              <option value="Pago">Pago</option>
+              <option value="Pendente">Pendente</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Veículo (opcional)</label>
+          <input type="text" id="fVeiculo" placeholder="Ex: Honda Civic Prata">
+        </div>
+        <button class="btn-primary" onclick="addVenda()">＋ Registrar Venda</button>
+      </div>
+    </div>
+
+    <!-- TABLE PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Histórico de Vendas</span>
+      </div>
+      <div class="filter-bar">
+        <span class="filter-label">Filtrar:</span>
+        <select id="filterMes" onchange="renderTable()">
+          <option value="">Todos os meses</option>
+        </select>
+        <select id="filterAno" onchange="renderTable()">
+          <option value="">Todos os anos</option>
+        </select>
+        <input type="text" id="filterBusca" placeholder="Buscar cliente..." oninput="renderTable()" style="max-width:160px">
+        <button class="btn-clear" onclick="clearFilters()">Limpar</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Cliente</th>
+              <th>Serviço</th>
+              <th>Veículo</th>
+              <th>Valor</th>
+              <th>Custo</th>
+              <th>Lucro</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">
+          <div class="icon">🚗</div>
+          <div>Nenhuma venda registrada ainda.</div>
+          <div style="margin-top:6px;font-size:0.7rem">Adicione sua primeira venda ao lado.</div>
+        </div>
+      </div>
+
+      <div id="profitBox" style="padding:0 24px 20px;display:none">
+        <div class="profit-highlight">
+          <div>
+            <div class="label">Lucro no período filtrado</div>
+            <div style="font-size:0.65rem;color:var(--text-muted);margin-top:2px" id="profitPeriod"></div>
+          </div>
+          <div class="value" id="profitValue">R$ 0</div>
+        </div>
+      </div>
+
+      <div class="month-pills" id="monthPills"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ─── DATA ───────────────────────────────────────────
+  let vendas = JSON.parse(localStorage.getItem('yanDetail_vendas') || '[]');
+
+  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+                 'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+  // Date display
+  const now = new Date();
+  document.getElementById('currentDate').textContent =
+    now.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  // Default date = today
+  document.getElementById('fData').valueAsDate = new Date();
+
+  // Outro service toggle
+  document.getElementById('fServico').addEventListener('change', function() {
+    document.getElementById('grpOutro').style.display = this.value === 'Outro' ? '' : 'none';
+  });
+
+  // ─── ADD ────────────────────────────────────────────
+  function addVenda() {
+    const cliente = document.getElementById('fCliente').value.trim();
+    const servicoSel = document.getElementById('fServico').value;
+    const servico = servicoSel === 'Outro' ? document.getElementById('fOutro').value.trim() : servicoSel;
+    const valor = parseFloat(document.getElementById('fValor').value) || 0;
+    const custo = parseFloat(document.getElementById('fCusto').value) || 0;
+    const data = document.getElementById('fData').value;
+    const pag = document.getElementById('fPag').value;
+    const veiculo = document.getElementById('fVeiculo').value.trim();
+
+    if (!cliente || !servico || !valor || !data) {
+      alert('Preencha: Cliente, Serviço, Valor e Data.');
+      return;
+    }
+
+    vendas.push({ id: Date.now(), cliente, servico, valor, custo, data, pag, veiculo });
+    save();
+    resetForm();
+    renderAll();
+  }
+
+  function resetForm() {
+    ['fCliente','fOutro','fVeiculo'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fServico').value = '';
+    document.getElementById('fValor').value = '';
+    document.getElementById('fCusto').value = '';
+    document.getElementById('fData').valueAsDate = new Date();
+    document.getElementById('fPag').value = 'Pago';
+    document.getElementById('grpOutro').style.display = 'none';
+  }
+
+  function deleteVenda(id) {
+    if (!confirm('Remover esta venda?')) return;
+    vendas = vendas.filter(v => v.id !== id);
+    save();
+    renderAll();
+  }
+
+  function save() {
+    localStorage.setItem('yanDetail_vendas', JSON.stringify(vendas));
+  }
+
+  // ─── RENDER ─────────────────────────────────────────
+  function getFiltered() {
+    const mes = document.getElementById('filterMes').value;
+    const ano = document.getElementById('filterAno').value;
+    const busca = document.getElementById('filterBusca').value.toLowerCase();
+    return vendas.filter(v => {
+      const d = new Date(v.data + 'T12:00:00');
+      if (mes && d.getMonth() !== parseInt(mes)) return false;
+      if (ano && d.getFullYear() !== parseInt(ano)) return false;
+      if (busca && !v.cliente.toLowerCase().includes(busca) && !v.servico.toLowerCase().includes(busca)) return false;
+      return true;
+    });
+  }
+
+  function fmt(n) {
+    return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  }
+
+  function renderTable() {
+    const data = getFiltered().sort((a,b) => b.data.localeCompare(a.data));
+    const tbody = document.getElementById('tableBody');
+    const empty = document.getElementById('emptyState');
+    const profitBox = document.getElementById('profitBox');
+
+    if (data.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = '';
+      profitBox.style.display = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    profitBox.style.display = '';
+
+    const totalLucro = data.reduce((s,v) => s + (v.valor - (v.custo||0)), 0);
+    document.getElementById('profitValue').textContent = fmt(totalLucro);
+
+    const mes = document.getElementById('filterMes').value;
+    const ano = document.getElementById('filterAno').value;
+    const period = mes && ano ? `${MESES[parseInt(mes)]} ${ano}` :
+                   mes ? MESES[parseInt(mes)] :
+                   ano ? ano : 'período completo';
+    document.getElementById('profitPeriod').textContent = period;
+
+    tbody.innerHTML = data.map(v => {
+      const d = new Date(v.data + 'T12:00:00');
+      const lucro = v.valor - (v.custo||0);
+      return `<tr class="shine">
+        <td>${d.toLocaleDateString('pt-BR')}</td>
+        <td class="td-service">${v.cliente}</td>
+        <td>${v.servico}</td>
+        <td style="color:var(--text-muted)">${v.veiculo||'—'}</td>
+        <td class="td-price">${fmt(v.valor)}</td>
+        <td style="color:var(--text-muted);font-size:0.75rem">${v.custo ? fmt(v.custo) : '—'}</td>
+        <td class="td-profit">${fmt(lucro)}</td>
+        <td><span class="badge ${v.pag==='Pago'?'badge-pago':'badge-pendente'}">${v.pag}</span></td>
+        <td><button class="btn-del" onclick="deleteVenda(${v.id})">✕</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderStats() {
+    const hoje = new Date();
+    const mesAtual = hoje.getMonth();
+    const anoAtual = hoje.getFullYear();
+
+    const doMes = vendas.filter(v => {
+      const d = new Date(v.data + 'T12:00:00');
+      return d.getMonth() === mesAtual && d.getFullYear() === anoAtual;
+    });
+
+    const totalMes = doMes.reduce((s,v) => s+v.valor, 0);
+    const lucroMes = doMes.reduce((s,v) => s + (v.valor - (v.custo||0)), 0);
+    const totalGeral = vendas.reduce((s,v) => s+v.valor, 0);
+
+    document.getElementById('statTotalMes').textContent = fmt(totalMes);
+    document.getElementById('statLucroMes').textContent = fmt(lucroMes);
+    document.getElementById('statTotalGeral').textContent = fmt(totalGeral);
+    document.getElementById('statCount').textContent = doMes.length;
+    document.getElementById('statMesNome').textContent = MESES[mesAtual] + ' ' + anoAtual;
+  }
+
+  function renderFilters() {
+    const meses = new Set();
+    const anos = new Set();
+    vendas.forEach(v => {
+      const d = new Date(v.data + 'T12:00:00');
+      meses.add(d.getMonth());
+      anos.add(d.getFullYear());
+    });
+
+    const selMes = document.getElementById('filterMes');
+    const curMes = selMes.value;
+    selMes.innerHTML = '<option value="">Todos os meses</option>' +
+      [...meses].sort().map(m => `<option value="${m}" ${curMes==m?'selected':''}>${MESES[m]}</option>`).join('');
+
+    const selAno = document.getElementById('filterAno');
+    const curAno = selAno.value;
+    selAno.innerHTML = '<option value="">Todos os anos</option>' +
+      [...anos].sort((a,b)=>b-a).map(a => `<option value="${a}" ${curAno==a?'selected':''}>${a}</option>`).join('');
+  }
+
+  function renderPills() {
+    // Group by month/year
+    const groups = {};
+    vendas.forEach(v => {
+      const d = new Date(v.data + 'T12:00:00');
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      if (!groups[key]) groups[key] = { mes: d.getMonth(), ano: d.getFullYear(), total: 0, lucro: 0 };
+      groups[key].total += v.valor;
+      groups[key].lucro += v.valor - (v.custo||0);
+    });
+
+    const sorted = Object.values(groups).sort((a,b) => b.ano-a.ano || b.mes-a.mes);
+
+    const selMes = document.getElementById('filterMes').value;
+    const selAno = document.getElementById('filterAno').value;
+
+    document.getElementById('monthPills').innerHTML = sorted.map(g =>
+      `<div class="month-pill ${selMes==g.mes&&selAno==g.ano?'active':''}" onclick="filterByMonth(${g.mes},${g.ano})">
+        <span style="font-weight:500">${MESES[g.mes].slice(0,3)} ${g.ano}</span>
+        <span style="color:var(--gold);margin-left:6px">${fmt(g.total)}</span>
+        <span style="color:#6FCF97;margin-left:4px;font-size:0.6rem">↑${fmt(g.lucro)}</span>
+      </div>`
+    ).join('');
+  }
+
+  function filterByMonth(mes, ano) {
+    document.getElementById('filterMes').value = mes;
+    document.getElementById('filterAno').value = ano;
+    renderTable();
+    renderPills();
+  }
+
+  function clearFilters() {
+    document.getElementById('filterMes').value = '';
+    document.getElementById('filterAno').value = '';
+    document.getElementById('filterBusca').value = '';
+    renderAll();
+  }
+
+  function renderAll() {
+    renderStats();
+    renderFilters();
+    renderTable();
+    renderPills();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
